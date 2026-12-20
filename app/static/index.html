@@ -35,7 +35,7 @@
 
 <script>
 // Voice uses the browser's built-in speech recognition and speech output: zero build cost,
-// so the effort goes into the back end. Production would use Chirp or Whisper (see README).
+// so the effort goes into the back end. Production would use Chirp speech-to-text and Gemini TTS or Chirp HD voices (see README).
 const mic = document.getElementById('mic'), answerEl = document.getElementById('answer');
 const card = document.getElementById('card'), meta = document.getElementById('meta');
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
