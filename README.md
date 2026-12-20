@@ -102,8 +102,34 @@ The demo runs on a simulated clock (**Fri 25 Mar 2022, 17:00**, set by `DEMO_NOW
 - The eval set is small (10 questions). 10/10 means it is too easy, not that the agent is perfect: next it needs ambiguous zones, misheard names, out-of-scope questions and prompt-injection attempts.
 - No authentication on the demo service.
 
-## Next steps
+## Design decisions: when I'd use what
 
-**First: voice latency.** Measured median 8.1 s, max 12.6 s across the eval set (target under 3 s); questions needing several tool calls are slowest. Biggest win: serve the 12,600-row forecast from memory or a key-value store instead of a BigQuery round trip per tool call; then cap model thinking and stream the answer.
+Every choice fits this problem's size; each has a trigger that would change it.
 
-Tips grounded in the forecast, not just shift history (today's tip recommends the most common pickup zone, which is correlation, not demand) · larger evals running in CI · a natural voice (Gemini TTS or Chirp HD voices) and Chirp speech-to-text with phrase hints for zone names · router vs. agentic RAG comparison · Uber/Lyft for-hire data · boosted-tree forecasts with weather and events · learning each driver's preferred answer length · tools as an MCP server · streaming responses · Terraform and a Vertex AI pipeline for retraining and monitoring.
+| Choice here | Because | Switch when |
+|---|---|---|
+| Agent only for open questions; shift summary is a fixed workflow | An agent earns its cost only where steps aren't known in advance | Follow-up questions need several sources chained |
+| One agent, hand-written loop, no framework | 3 tools, one domain, no persistent state; tool choice 10/10 | ~15–20+ tools, separate permissions, approval steps, or long-running state (then ADK / LangGraph) |
+| Typed tools over parameterised SQL, not text-to-SQL | Drivers act on the numbers; small, known question space | Analysts with long-tail ad-hoc questions |
+| In-memory vector search | 160 chunks: exact search in microseconds | Thousands of chunks or changing documents (BigQuery `VECTOR_SEARCH`) |
+| BigQuery ML, batch forecast in a table | Fastest route to a credible model; demand doesn't change per question | Training time blocks iteration (Vertex AI training), or per-request inputs matter (online serving) |
+| BigQuery as the serving store | Simplest for a demo | **Already triggered:** 1–2 s per lookup in an 8 s reply (move to memory / Memorystore) |
+| Cloud Run | Stateless, bursty, scales to zero | Custom model serving (Vertex AI endpoints) or steady high load (GKE) |
+| Speech-to-text → LLM → text-to-speech chain | Each stage measurable and swappable | Turn-taking dominates and less per-stage control is acceptable (Gemini Live) |
+| Deterministic evals | Objective checks for the failures that matter most | LLM judge only for tone and prose faithfulness |
+
+## Next steps: each one driven by evidence or a trigger
+
+**From what I measured**
+1. **Latency** (median 8.1 s, max 12.6 s; target under 3 s): serve the forecast from memory / Memorystore instead of a BigQuery round trip, cap model thinking, stream the answer; re-measure after each.
+2. **Evals are too easy** (10/10): add ambiguous zones, misheard names, out-of-scope questions, prompt injection; grow to 50+ and run in CI.
+3. **Shift tip drew on a correlation** (most common pickup ≠ where demand will be): ground tips in the forecast and check any zone named.
+4. **Rules answer mixed driver types** although retrieval was right: fixed in the prompt; next, tag chunks by driver type and filter at retrieval.
+5. **22-minute BigQuery ML training**: move to Vertex AI training (LightGBM) with weather and event features once iteration speed matters.
+
+**If requirements change**
+6. Real in-car use → Chirp speech-to-text with phrase hints for zone names; measure word error rate.
+7. Voice must feel natural → timing first (streaming, spoken fillers, interruptions), then Gemini TTS or Chirp HD voices, then Gemini Live.
+8. London private hire → swap the data source and rules corpus; the pipeline doesn't change.
+9. More tools or domains → tools behind MCP; specialist agents only if tool selection degrades.
+10. Client deployment → Terraform, IAP, Secret Manager, retraining pipeline, monitoring, single-region residency.
