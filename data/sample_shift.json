@@ -1,0 +1,89 @@
+{
+  "driver": "demo-driver",
+  "note": "Synthetic shift: public NYC data has no driver IDs.",
+  "shift_start": "2022-03-25T09:00:00",
+  "shift_end": "2022-03-25T17:00:00",
+  "earnings_goal": 350,
+  "trips": [
+    {
+      "start": "2022-03-25T09:10:00",
+      "end": "2022-03-25T09:32:00",
+      "pickup_zone": "Midtown Center",
+      "dropoff_zone": "Midtown Center",
+      "fare": 27.54,
+      "tip": 5.51
+    },
+    {
+      "start": "2022-03-25T09:39:00",
+      "end": "2022-03-25T10:17:00",
+      "pickup_zone": "Upper East Side South",
+      "dropoff_zone": "Midtown Center",
+      "fare": 39.88,
+      "tip": 5.98
+    },
+    {
+      "start": "2022-03-25T10:38:00",
+      "end": "2022-03-25T10:56:00",
+      "pickup_zone": "JFK Airport",
+      "dropoff_zone": "LaGuardia Airport",
+      "fare": 19.39,
+      "tip": 3.88
+    },
+    {
+      "start": "2022-03-25T11:03:00",
+      "end": "2022-03-25T11:22:00",
+      "pickup_zone": "Penn Station/Madison Sq West",
+      "dropoff_zone": "Midtown Center",
+      "fare": 20.55,
+      "tip": 4.11
+    },
+    {
+      "start": "2022-03-25T11:45:00",
+      "end": "2022-03-25T12:40:00",
+      "pickup_zone": "East Village",
+      "dropoff_zone": "LaGuardia Airport",
+      "fare": 58.0,
+      "tip": 0.0
+    },
+    {
+      "start": "2022-03-25T12:46:00",
+      "end": "2022-03-25T13:05:00",
+      "pickup_zone": "Times Sq/Theatre District",
+      "dropoff_zone": "East Village",
+      "fare": 20.33,
+      "tip": 2.03
+    },
+    {
+      "start": "2022-03-25T13:23:00",
+      "end": "2022-03-25T13:39:00",
+      "pickup_zone": "LaGuardia Airport",
+      "dropoff_zone": "JFK Airport",
+      "fare": 20.1,
+      "tip": 3.02
+    },
+    {
+      "start": "2022-03-25T14:37:00",
+      "end": "2022-03-25T15:07:00",
+      "pickup_zone": "Union Sq",
+      "dropoff_zone": "Times Sq/Theatre District",
+      "fare": 32.86,
+      "tip": 3.29
+    },
+    {
+      "start": "2022-03-25T15:15:00",
+      "end": "2022-03-25T15:44:00",
+      "pickup_zone": "Midtown Center",
+      "dropoff_zone": "Penn Station/Madison Sq West",
+      "fare": 32.66,
+      "tip": 0.0
+    },
+    {
+      "start": "2022-03-25T16:04:00",
+      "end": "2022-03-25T16:37:00",
+      "pickup_zone": "Upper East Side South",
+      "dropoff_zone": "Union Sq",
+      "fare": 35.36,
+      "tip": 5.3
+    }
+  ]
+}

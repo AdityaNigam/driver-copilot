@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver Copilot</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f1115; color: #e8e8e8; margin: 0;
+         display: flex; flex-direction: column; align-items: center; padding: 32px 16px; gap: 20px; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0; color: #9aa0a6; }
+  #mic { width: 120px; height: 120px; border-radius: 50%; border: none; font-size: 15px; cursor: pointer;
+         background: #2b6cb0; color: white; transition: transform .2s, background .2s; }
+  #mic.listening { background: #c53030; transform: scale(1.08); }
+  #mic.thinking { background: #6b46c1; }
+  .row { display: flex; gap: 8px; width: 100%; max-width: 420px; }
+  input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #333; background: #1a1d23; color: inherit; }
+  button.small { padding: 10px 14px; border-radius: 8px; border: none; background: #2d3748; color: inherit; cursor: pointer; }
+  #answer { max-width: 420px; text-align: center; font-size: 17px; line-height: 1.4; min-height: 48px; }
+  #card { width: 100%; max-width: 420px; background: #1a1d23; border-radius: 14px; padding: 16px; display: none; }
+  #card .title { font-size: 22px; font-weight: 700; }
+  #card .sub { color: #9aa0a6; font-size: 13px; margin-top: 2px; }
+  #card .value { font-size: 28px; font-weight: 700; color: #68d391; margin-top: 10px; }
+  #card .detail { color: #9aa0a6; font-size: 13px; margin-top: 4px; }
+  #meta { color: #5f6368; font-size: 12px; }
+</style>
+</head>
+<body>
+  <h1>Driver Copilot · demo clock Fri 25 Mar 2022, 17:00 · Midtown</h1>
+  <button id="mic">Tap to talk</button>
+  <div class="row"><input id="q" placeholder="…or type a question"><button class="small" id="send">Ask</button></div>
+  <div id="answer"></div>
+  <div id="card"><div class="title"></div><div class="sub"></div><div class="value"></div><div class="detail"></div></div>
+  <button class="small" id="shift">How did my shift go?</button>
+  <div id="meta"></div>
+
+<script>
+// Voice uses the browser's built-in speech recognition and speech output: zero build cost,
+// so the effort goes into the back end. Production would use Chirp or Whisper (see README).
+const mic = document.getElementById('mic'), answerEl = document.getElementById('answer');
+const card = document.getElementById('card'), meta = document.getElementById('meta');
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function speak(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; speechSynthesis.speak(u);
+}
+
+function showCard(c) {
+  if (!c) { card.style.display = 'none'; return; }
+  card.querySelector('.title').textContent = c.title;
+  card.querySelector('.sub').textContent = c.subtitle;
+  card.querySelector('.value').textContent = c.value;
+  card.querySelector('.detail').textContent = c.detail;
+  card.style.display = 'block';
+}
+
+async function ask(question) {
+  if (!question) return;
+  mic.className = 'thinking'; mic.textContent = 'Thinking…';
+  answerEl.textContent = '“' + question + '”';
+  try {
+    const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ question }) });
+    const d = await r.json();
+    answerEl.textContent = d.answer; showCard(d.card); speak(d.answer);
+    meta.textContent = `tools: ${d.tools_used.join(', ') || 'none'} · turns: ${d.turns} · ${d.latency_ms} ms`;
+  } catch (e) { answerEl.textContent = 'Something went wrong.'; }
+  mic.className = ''; mic.textContent = 'Tap to talk';
+}
+
+mic.onclick = () => {
+  if (!SR) { answerEl.textContent = 'Speech recognition not supported here: type instead.'; return; }
+  speechSynthesis.cancel();  // let the driver interrupt the copilot
+  const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false;
+  rec.onresult = e => ask(e.results[0][0].transcript);
+  rec.onend = () => { if (mic.className === 'listening') { mic.className = ''; mic.textContent = 'Tap to talk'; } };
+  mic.className = 'listening'; mic.textContent = 'Listening…'; rec.start();
+};
+document.getElementById('send').onclick = () => ask(document.getElementById('q').value);
+document.getElementById('q').onkeydown = e => { if (e.key === 'Enter') ask(e.target.value); };
+
+document.getElementById('shift').onclick = async () => {
+  answerEl.textContent = 'Summarising your shift…';
+  const d = await (await fetch('/shift-summary', { method: 'POST' })).json();
+  answerEl.textContent = d.summary.spoken; speak(d.summary.spoken);
+  showCard({ title: 'Shift summary', subtitle: d.validated ? 'numbers verified' : 'fallback used (check failed)',
+             value: d.summary.highlights.join(' · '), detail: d.summary.tip });
+  meta.textContent = `validated: ${d.validated}`;
+};
+</script>
+</body>
+</html>

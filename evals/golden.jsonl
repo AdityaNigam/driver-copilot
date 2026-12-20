@@ -1,0 +1,10 @@
+{"id": "where-1", "question": "Where should I head now?", "expected_tool": "best_zones_near"}
+{"id": "where-2", "question": "Is anywhere near me going to be busy in the next hour?", "expected_tool": "best_zones_near"}
+{"id": "where-3", "question": "Find me the best spot within 5 kilometres.", "expected_tool": "best_zones_near", "expected_args": {"radius_km": 5}}
+{"id": "zone-1", "question": "How busy will JFK be over the next few hours?", "expected_tool": "forecast_demand", "expected_args": {"zone_name_contains": "jfk"}}
+{"id": "zone-2", "question": "What's demand like at LaGuardia right now?", "expected_tool": "forecast_demand", "expected_args": {"zone_name_contains": "laguardia"}}
+{"id": "zone-3", "question": "Should I go to Times Square or stay here?", "expected_tool": "forecast_demand", "expected_args": {"zone_name_contains": "times"}}
+{"id": "zone-4", "question": "How busy will the East Village be at 8pm?", "expected_tool": "forecast_demand", "expected_args": {"zone_name_contains": "east village"}}
+{"id": "rules-1", "question": "Am I allowed to refuse a passenger?", "expected_tool": "search_rules"}
+{"id": "rules-2", "question": "What are the rules for picking up at the airport?", "expected_tool": "search_rules"}
+{"id": "rules-3", "question": "Can I use my phone while driving a passenger?", "expected_tool": "search_rules"}
